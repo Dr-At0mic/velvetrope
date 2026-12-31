@@ -13,6 +13,6 @@ jobs:
   triage:
     runs-on: ubuntu-latest # use self-hosted with model-url to add your local model
     steps:
-      - uses: Dr-At0mic/velvetrope@v0.3.0 # works once the repository is public and this tag exists
+      - uses: Dr-At0mic/velvetrope@v0.3.0
         with:
           label: "false"

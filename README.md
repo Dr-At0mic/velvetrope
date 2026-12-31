@@ -19,7 +19,7 @@ Velvetrope reads the open pull requests in your project and tells you which to r
 
 ## Start
 
-**Download:** one file for Windows or Linux (64-bit), from the releases page once the first release is out. Nothing else to install. On Windows, double-click it. On Linux, run `chmod +x velvetrope-*` and start it in a terminal. The dashboard opens in your browser. The files are not code-signed, so Windows may show a SmartScreen warning; compare the `.sha256` file if you want to be sure.
+**Download:** one file for Windows or Linux (64-bit), from the [releases page](https://github.com/Dr-At0mic/velvetrope/releases/latest). Nothing else to install. On Windows, double-click it. On Linux, run `chmod +x velvetrope-*` and start it in a terminal. The dashboard opens in your browser. The files are not code-signed, so Windows may show a SmartScreen warning; compare the `.sha256` file if you want to be sure.
 
 **From source:** you need [Node.js](https://nodejs.org) 22.13 or newer. There are no other dependencies.
 
