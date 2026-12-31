@@ -1,0 +1,50 @@
+name: Tester feedback
+description: You tried Velvetrope. What did it get wrong?
+title: "Feedback: "
+labels: [feedback]
+body:
+  - type: markdown
+    attributes:
+      value: Thank you for testing. This form is public, so leave out names, numbers and titles from private repositories, and never paste a token or key.
+  - type: dropdown
+    id: reached
+    attributes:
+      label: How far did you get?
+      options:
+        - I could not set it up
+        - I ran the backtest
+        - I used the dashboard on my open queue
+        - I used it for a week or longer
+    validations: { required: true }
+  - type: textarea
+    id: stuck
+    attributes: { label: "Where did you get stuck, or what was confusing?" }
+  - type: textarea
+    id: result
+    attributes:
+      label: Backtest result
+      description: Paste the table and the lines below it, if you are happy to share them.
+      render: text
+  - type: textarea
+    id: wrong
+    attributes:
+      label: Which pull request did it judge badly, and why?
+      description: A good one it warned about matters most.
+  - type: dropdown
+    id: useful
+    attributes:
+      label: Did it change which pull request you looked at first?
+      options: ["Yes, for the better", "Yes, for the worse", "No", "I did not use it on open pull requests"]
+  - type: dropdown
+    id: again
+    attributes:
+      label: Would you open it again next week?
+      options: ["Yes", "Maybe", "No"]
+  - type: textarea
+    id: missing
+    attributes: { label: "What would have to change for you to keep using it?" }
+  - type: input
+    id: setup
+    attributes:
+      label: Your setup
+      placeholder: Windows 11, from source, evidence checks only

@@ -1,0 +1,14 @@
+name: Velvetrope
+description: Evidence-first pull request triage for maintainers. Suggests, never closes.
+author: Velvetrope contributors
+branding: { icon: filter, color: purple }
+inputs:
+  github-token: { description: Token used to read pull requests (and label, if enabled), default: "${{ github.token }}" }
+  label: { description: "Add a neutral triage label (true or false)", default: "false" }
+  limit: { description: Most pull requests to read per run, default: "50" }
+  model-url: { description: "Model server, for example Ollama on a self-hosted runner. Empty means rules only", default: "" }
+  model: { description: "Model name. Default: qwen3.5:9b for ollama, claude-opus-5-6 for claude", default: "" }
+  provider: { description: "ollama, custom (any OpenAI-compatible server), or claude, openai, gemini, openrouter with VELVETROPE_API_KEY set from a secret", default: ollama }
+runs:
+  using: node24
+  main: src/action.js

@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Velvetrope</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M5 8Q16 30 27 8' fill='none' stroke='%238a1f52' stroke-width='6'/><circle cx='5' cy='7' r='4' fill='%23b88a2c'/><circle cx='27' cy='7' r='4' fill='%23b88a2c'/></svg>">
+<style>
+:root{color-scheme:light dark;
+ --floor:light-dark(#ece8f0,#1c1220);--panel:light-dark(#fff,#291c2e);--ink:light-dark(#2a1326,#f1e8f0);--soft:light-dark(#6c5768,#b7a3b4);
+ --line:light-dark(#d9d0dc,#43314a);--velvet:light-dark(#8a1f52,#e0709f);--rope:#8a1f52;--calm:light-dark(#2f5f8a,#86b8e6);--brass:light-dark(#94690f,#d9ac4c);--good:light-dark(#176848,#6fcfa4);--pick:light-dark(#f6eaf1,#3a2440);
+ --head:"Bahnschrift","DIN Alternate","Avenir Next",system-ui,sans-serif;--body:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--floor);color:var(--ink);font:15px/1.5 var(--body);height:100vh;display:grid;grid-template-rows:auto 1fr}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--velvet);outline-offset:2px}
+header{display:flex;gap:12px 20px;align-items:center;flex-wrap:wrap;padding:12px 24px;background:var(--panel);border-bottom:1px solid var(--line)}
+h1{font:600 22px/1 var(--head);margin:0;color:var(--velvet)}
+header form{display:flex;gap:8px;flex:0 1 380px}
+input,select,textarea{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:7px 10px}
+header input{flex:1;min-width:0}
+button{border:1px solid var(--line);background:var(--panel);border-radius:4px;padding:7px 14px;cursor:pointer}
+button:not(.pr):hover{border-color:var(--velvet)}
+button.main{background:var(--rope);border-color:var(--rope);color:#fff}
+button:disabled{opacity:.55;cursor:default}
+button[aria-pressed=true]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+#status{margin-left:auto;color:var(--soft);font-size:13px;text-align:right}
+main{display:grid;grid-template-columns:minmax(330px,43%) 1fr;min-height:0}
+#left{display:grid;grid-template-rows:auto minmax(0,1fr);grid-template-columns:minmax(0,1fr);min-height:0;min-width:0}
+#tools{padding:12px 12px 10px 24px;border-bottom:1px solid var(--line)}
+#tabs{display:flex;gap:4px;flex-wrap:wrap}
+#tabs button{border-color:transparent;background:none;padding:5px 10px}
+#tabs button[aria-pressed=true]{background:var(--pick);color:var(--ink);border-color:var(--velvet)}
+#tabs span{color:var(--soft);margin-left:5px}
+.find{display:flex;gap:8px;margin-top:8px}.find input{flex:1;min-width:0}.find select{max-width:42%}
+#bulk:not(:empty){margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+#queue{overflow:auto;padding:14px 12px 40px 24px}
+#queue h2{font:600 16px var(--head);margin:22px 0 2px;display:flex;justify-content:space-between}
+#queue h2:first-child{margin-top:0}
+#queue h2 span{color:var(--soft);font-weight:400}
+#queue>.note{margin:0 0 8px}
+.item{display:grid;grid-template-columns:26px minmax(0,1fr);align-items:start;margin:0 0 3px}
+.item input{margin:13px 0 0 2px;width:16px;height:16px;accent-color:var(--rope)}
+.pr{display:grid;grid-template-columns:54px minmax(0,1fr);gap:0 8px;width:100%;text-align:left;border:0;border-left:4px solid var(--c);border-radius:0 4px 4px 0;padding:7px 12px}
+.pr b{font-weight:600;overflow-wrap:anywhere}.pr i{font-style:normal;color:var(--soft);font-variant-numeric:tabular-nums}
+.pr small{grid-column:2;color:var(--soft);font-size:13px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pr:hover{background:var(--pick)}.pr[aria-current=true]{background:var(--pick);box-shadow:inset 0 0 0 1px var(--velvet)}
+.ready{--c:var(--good)}.newcomer{--c:var(--calm)}.look{--c:var(--brass)}.waiting,.unread{--c:var(--soft)}.flagged{--c:var(--velvet)}
+.unread b{font-weight:400}
+#rope{display:block;width:100%;height:58px;margin:10px 0 -8px}
+#detail{overflow:auto;background:var(--panel);border-left:1px solid var(--line);padding:28px clamp(20px,4vw,48px) 60px}
+#detail>*{max-width:720px}
+#detail h2{font:600 26px/1.25 var(--head);margin:0 0 6px;overflow-wrap:anywhere;text-wrap:balance}
+#detail h3{font:600 16px var(--head);margin:28px 0 8px}
+a{color:var(--velvet)}
+.meta{color:var(--soft);margin:0 0 18px}
+.verdict{border-left:4px solid var(--c);padding:2px 0 2px 14px;margin:0 0 6px}.verdict strong{font:600 19px var(--head);color:var(--c)}
+.ev{list-style:none;padding:0;margin:0}
+.ev li{display:grid;grid-template-columns:96px 1fr;gap:14px;padding:8px 0;border-top:1px solid var(--line)}
+.bar{height:10px;margin-top:7px;position:relative;background:linear-gradient(var(--soft),var(--soft)) center/1px 100% no-repeat}
+.bar i{position:absolute;top:0;bottom:0}.bar .for{right:50%;background:var(--good)}.bar .against{left:50%;background:var(--velvet)}
+.ev q,.ev em{display:block;font-style:normal;color:var(--soft);font-size:13px;overflow-wrap:anywhere;quotes:none}
+textarea{width:100%;min-height:150px;resize:vertical;line-height:1.5}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:0 32px}.two h3{margin-top:22px}.two h3 span{font-weight:400;color:var(--soft)}
+.group{display:flex;flex-wrap:wrap;gap:6px;padding:0;margin:8px 0 0;list-style:none}
+.deep{border-left:4px solid var(--calm);padding:2px 0 2px 14px;margin-top:12px}.deep p{margin:0 0 10px;white-space:pre-line}
+.note{color:var(--soft);font-size:13px;margin:6px 0 0}
+.confirm{border:2px solid var(--brass);border-radius:4px;padding:12px 14px;margin-top:12px}
+.confirm ul{max-height:30vh;overflow:auto;margin:8px 0 0}
+.empty{color:var(--soft);padding:40px 0;max-width:46ch}
+.alert{color:var(--velvet)}
+#settings{overflow:auto;background:var(--panel);padding:28px clamp(16px,5vw,64px) 60px}
+#settings>*{max-width:720px}
+#settings h2{font:600 26px/1.25 var(--head);margin:0 0 6px}
+#settings section{border-top:1px solid var(--line);margin-top:26px;padding-top:20px}
+#settings h3{font:600 19px var(--head);margin:0 0 6px}
+.field{display:grid;gap:4px;margin-top:14px;max-width:520px}.field>span{font-weight:600}
+.pickers{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;border:0;padding:0;margin:12px 0 0;min-width:0}
+.pickers label{align-content:start;display:grid;grid-template-columns:20px 1fr;gap:0 8px;border:1px solid var(--line);border-radius:4px;padding:10px 12px;cursor:pointer}
+.pickers label:has(:checked){border-color:var(--velvet);background:var(--pick)}
+.pickers input,.tick input{accent-color:var(--rope);width:16px;height:16px;margin:4px 0 0}
+.pickers small{grid-column:2;color:var(--soft);font-size:13px;line-height:1.4}
+.tick{display:grid;grid-template-columns:20px 1fr;gap:0 8px;margin-top:14px}
+.good{color:var(--good)}[hidden]{display:none!important}
+@media(max-width:820px){body{height:auto}main{display:block}#left{display:block}#tools{padding:12px 16px}#queue{padding:16px;overflow:visible}#detail{border:0;border-top:1px solid var(--line);padding:24px 16px 48px}#status{margin-left:0;text-align:left}header{padding:12px 16px}header form{flex:1 1 100%}}
+@media(prefers-reduced-motion:no-preference){#rope path{transition:d .5s cubic-bezier(.3,1.6,.5,1)}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Velvetrope</h1>
+  <form id="add"><input id="repo" list="repos" placeholder="owner/repo" aria-label="Repository to read" autocomplete="off" required><datalist id="repos"></datalist><button class="main">Read queue</button></form>
+  <select id="filter" aria-label="Show repository"></select>
+  <div id="status" role="status"></div>
+  <button id="gear" type="button" aria-pressed="false" hidden>Settings</button>
+</header>
+<main>
+  <section id="left" aria-label="Pull request queue">
+    <div id="tools">
+      <div id="tabs" role="group" aria-label="View"></div>
+      <div class="find"><input id="find" type="search" placeholder="Search title, author, number or file" aria-label="Search the queue"><select id="area" aria-label="Part of the project"></select></div>
+      <div id="bulk"></div>
+    </div>
+    <div id="queue"></div>
+  </section>
+  <section id="detail" aria-label="Selected pull request" tabindex="-1"></section>
+</main>
+<section id="settings" aria-label="Settings" hidden></section>
+<script>
+const key = new URLSearchParams(location.hash.slice(1)).get('key') || sessionStorage.vrKey || '';
+if (key) { sessionStorage.vrKey = key; history.replaceState(null, '', location.pathname); }
+let state = null, picked = null, draft = {}, tab = 'queue', shown = [], marked = new Set(), deepError = {};
+const STALE_DAYS = 60;
+const $ = (id) => document.getElementById(id);
+// Pull request text is untrusted: everything is set as text, never as HTML.
+function el(tag, props = {}, ...kids) { const n = document.createElement(tag); for (const [k, v] of Object.entries(props)) k in n && k !== 'list' ? (n[k] = v) : n.setAttribute(k, v); n.append(...kids.filter((k) => k != null)); return n; }
+async function call(method, path, body) {
+  const r = await fetch(path, { method, headers: { 'x-velvetrope-key': key }, body: body ? JSON.stringify(body) : undefined });
+  const j = await r.json(); if (!r.ok) throw new Error(j.error); return j;
+}
+const me = () => (state.account ? `as ${state.account}` : 'from your GitHub account');
+const id = (r) => `${r.repo}#${r.number}`;
+const age = (d) => { const h = (Date.now() - new Date(d)) / 36e5; return h < 48 ? `${Math.max(1, Math.round(h))} h` : h < 24 * 60 ? `${Math.round(h / 24)} days` : `${Math.round(h / 730)} months`; };
+const link = (u, t) => /^https:\/\//.test(u) ? el('a', { href: u, target: '_blank', rel: 'noreferrer', textContent: t }) : el('span', { textContent: t });
+
+function rope() {
+  const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  s.id = 'rope'; s.setAttribute('viewBox', '0 0 400 58'); s.setAttribute('preserveAspectRatio', 'none'); s.setAttribute('aria-hidden', 'true');
+  s.innerHTML = '<path d="M8 12Q104 66 200 12Q296 66 392 12" fill="none" stroke="#8a1f52" stroke-width="9" stroke-linecap="round"/><path d="M8 10Q104 63 200 10Q296 63 392 10" fill="none" stroke="#c9558a" stroke-width="1.5"/><g fill="#b88a2c"><rect x="4" y="6" width="8" height="52"/><rect x="196" y="6" width="8" height="52"/><rect x="388" y="6" width="8" height="52"/><ellipse cx="8" cy="7" rx="7" ry="6"/><ellipse cx="200" cy="7" rx="7" ry="6"/><ellipse cx="392" cy="7" rx="7" ry="6"/></g>';
+  return s;
+}
+const byId = (k) => state.reports.find((r) => id(r) === k);
+const idle = (d) => (Date.now() - new Date(d)) / 864e5;
+const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+const groupOf = (r) => state.duplicates.find((g) => g.repo === r.repo && g.numbers.includes(r.number));
+const sameAuthor = (r) => state.reports.filter((x) => x.repo === r.repo && x.author === r.author);
+const press = (b, on) => { b.setAttribute('aria-pressed', Boolean(on)); return b; };
+const why = (r) => {
+  if (r.lane === 'waiting' && r.turn) return r.turn.reasons.map((x) => x.text).join('. ');
+  if (r.lane === 'ready' || r.lane === 'newcomer') return r.summary || r.turn?.reasons[0].text || '';
+  const s = r.signals.filter((x) => !x.positive && x.weight > .05).sort((a, b) => (b.about === 'change') - (a.about === 'change') || b.weight - a.weight)[0];
+  return s ? s.text : r.summary || `+${r.additions} -${r.deletions}`;
+};
+function matches(r) {
+  const q = $('find').value.trim().toLowerCase(), a = $('area').value;
+  if (a && r.area !== a) return false;
+  return !q || q.split(/\s+/).every((w) => `#${r.number} ${r.title} ${r.author} ${r.area || ''} ${(r.files || []).join(' ')}`.toLowerCase().includes(w));
+}
+function row(r, text) {
+  const k = id(r), multi = state.multi;
+  const box = el('input', { type: 'checkbox', checked: marked.has(k), onchange: (e) => { e.target.checked ? marked.add(k) : marked.delete(k); drawBulk(); } }); box.setAttribute('aria-label', `Select #${r.number}`);
+  const b = el('button', { className: `pr ${r.lane}`, type: 'button', onclick: () => { picked = k; draw(true); } }, el('i', { textContent: `#${r.number}` }), el('b', { textContent: r.title || '(no title)' }),
+    el('small', { textContent: `${multi ? `${r.repo}, ` : ''}${text ?? why(r)}${r.decision ? ' (you decided)' : ''}` }));
+  b.setAttribute('aria-current', k === picked); shown.push(k);
+  return el('div', { className: 'item' }, box, b);
+}
+const head = (t, n, hint) => [el('h2', {}, `${t} `, el('span', { textContent: n })), hint ? el('p', { className: 'note', textContent: hint }) : null].filter(Boolean);
+const VIEWS = {
+  queue(q, rs) {
+    const upper = rs.some((r) => /ready|newcomer/.test(r.lane));
+    let roped = false;
+    for (const [lane, info] of Object.entries(state.lanes)) {
+      const xs = rs.filter((r) => r.lane === lane);
+      if (!xs.length) continue;
+      if (!roped && upper && !/ready|newcomer/.test(lane)) { q.append(rope()); roped = true; }
+      q.append(...head(info.title, xs.length, info.hint), ...xs.map((r) => row(r)));
+    }
+  },
+  duplicates(q, rs) {
+    const ok = new Set(rs.map(id)), gs = state.duplicates.filter((g) => g.numbers.some((n) => ok.has(`${g.repo}#${n}`)));
+    if (!gs.length) return q.append(el('p', { className: 'empty', textContent: 'No two pull requests read so far change the same thing.' }));
+    for (const g of gs) q.append(...head(plural(g.numbers.length, 'pull request'), g.files[0]?.split('/').pop() || '', `They ${g.why.join(', ')}.${` Start with #${g.start}${g.startWhy.length ? `: ${g.startWhy.join(', ')}` : ''}.`}`), ...g.numbers.map((n) => byId(`${g.repo}#${n}`)).filter(Boolean).map((r) => row(r, `by ${r.author}. ${state.lanes[r.lane].title}`)));
+  },
+  authors(q, rs) {
+    const by = Map.groupBy(rs, (r) => (state.multi ? `${r.author} in ${r.repo}` : r.author)), many = [...by].filter(([, xs]) => xs.length > 1).sort((a, b) => b[1].length - a[1].length);
+    if (!many.length) return q.append(el('p', { className: 'empty', textContent: 'Nobody has more than one pull request here.' }));
+    for (const [name, xs] of many) q.append(...head(name, xs.length, xs[0].newcomer ? 'Nothing merged here yet.' : 'Has had work merged here.'), ...xs.map((r) => row(r)));
+  },
+  stale(q, rs) {
+    const old = rs.filter((r) => idle(r.turn?.since || r.createdAt) >= STALE_DAYS), un = unread().filter((r) => idle(r.updatedAt) >= STALE_DAYS);
+    const since = (r) => r.turn?.since || r.createdAt, sort = (xs, f) => xs.sort((a, b) => f(a).localeCompare(f(b)));
+    const mine = sort(old.filter((r) => r.turn?.who !== 'author'), since), theirs = sort(old.filter((r) => r.turn?.who === 'author'), since);
+    if (!old.length && !un.length) return q.append(el('p', { className: 'empty', textContent: `Nothing has been quiet for ${STALE_DAYS} days.` }));
+    const quiet = (r) => `Quiet for ${age(since(r))}. ${r.turn?.reasons[0].text || ''}`;
+    if (mine.length) q.append(...head('Waiting for you', mine.length, 'The longest wait is first.'), ...mine.map((r) => row(r, quiet(r))));
+    if (theirs.length) q.append(...head('Waiting for the author', theirs.length, 'A friendly question may settle these.'), ...theirs.map((r) => row(r, quiet(r))));
+    if (un.length) { q.append(...head('Not read yet', un.length, 'Each scan reads the next batch. These open on GitHub.')); for (const p of un.sort((a, b) => a.updatedAt.localeCompare(b.updatedAt)).slice(0, 500)) q.append(el('div', { className: 'item' }, el('span'), el('button', { className: 'pr unread', type: 'button', onclick: () => open(p.url, '_blank', 'noreferrer') }, el('i', { textContent: `#${p.number}` }), el('b', { textContent: p.title }), el('small', { textContent: `by ${p.author}, no activity for ${age(p.updatedAt)}` })))); }
+  },
+};
+const unread = () => state.queues.flatMap((q) => q.unread).filter((p) => matches({ ...p, area: '' }));
+function drawTabs() {
+  const n = { queue: state.reports.length, duplicates: state.duplicates.length, authors: null, stale: null };
+  $('tabs').replaceChildren(...Object.entries({ queue: 'Queue', duplicates: 'Duplicates', authors: 'By author', stale: 'Gone quiet' }).map(([k, t]) => press(el('button', { type: 'button', onclick: () => { tab = k; drawTabs(); drawQueue(); $('queue').scrollTop = 0; } }, t, n[k] ? el('span', { textContent: n[k] }) : null), tab === k)));
+}
+function drawQueue() {
+  const q = $('queue'), top = q.scrollTop; q.replaceChildren(); shown = [];
+  if (!state.reports.length) return q.append(el('p', { className: 'empty', textContent: state.scans.some((s) => s.running) ? 'Reading the queue. Pull requests appear here as they are read.' : 'Enter a repository above to read its open pull requests. Nothing is posted to GitHub.' }));
+  const rs = state.reports.filter(matches);
+  if (!rs.length && !(tab === 'stale' && unread().length)) q.append(el('p', { className: 'empty', textContent: 'Nothing matches. Clear the search or pick another area.' })); else VIEWS[tab](q, rs);
+  q.scrollTop = top;
+}
+/** Shows the exact effect, waits for a click, then reports each result. */
+function confirmBox(out, text, label, run) {
+  out.replaceChildren(el('div', { className: 'confirm' }, text, el('div', { className: 'row' },
+    el('button', { className: 'main', textContent: label, onclick: async (e) => { e.target.disabled = true; try { out.replaceChildren(await run()); } catch (er) { out.replaceChildren(el('p', { className: 'alert', textContent: er.message })); } } }),
+    el('button', { textContent: 'Cancel', onclick: () => out.replaceChildren() }))));
+}
+function drawBulk() {
+  const rs = [...marked].map(byId).filter(Boolean), d = $('bulk');
+  if (!rs.length) return d.replaceChildren();
+  const out = el('div'); out.setAttribute('role', 'status');
+  const each = async (f) => { const bad = []; for (const r of rs) try { await f(r); } catch (e) { bad.push(`#${r.number}: ${e.message}`); } marked.clear(); await refresh(true); return el('p', { className: bad.length ? 'alert' : 'note', textContent: bad.length ? `${rs.length - bad.length} done. ${bad.join('; ')}` : `Done for ${plural(rs.length, 'pull request')}.` }); };
+  const decide = (dec, t) => el('button', { textContent: t, onclick: async () => { const m = await each((r) => call('POST', '/api/decide', { repo: r.repo, number: r.number, decision: dec })); $('bulk').replaceChildren(m); } });
+  d.replaceChildren(el('div', { className: 'row', style: 'margin:0' }, el('span', { textContent: `${rs.length} selected` }), decide('genuine', 'Good PR'), decide('slop', 'Slop'), decide('spam', 'Spam'),
+    el('button', { textContent: 'Add labels', onclick: () => confirmBox(out, el('div', {}, `Add these public labels ${me()}?`, el('ul', {}, ...rs.map((r) => el('li', { textContent: `${r.repo} #${r.number}: ${r.label}` })))), `Add ${plural(rs.length, 'label')}`, () => each((r) => call('POST', '/api/publish', { repo: r.repo, number: r.number, kind: 'label', label: r.label }))) }),
+    el('button', { textContent: 'Copy links', onclick: async () => { await navigator.clipboard.writeText(rs.map((r) => `${r.url} ${r.title}`).join('\n')); out.replaceChildren(el('p', { className: 'note', textContent: 'Copied.' })); } }),
+    el('button', { textContent: 'Clear', onclick: () => { marked.clear(); drawBulk(); drawQueue(); } })), out);
+}
+const CHANGE = { solid: 'checks out on paper', mixed: 'mixed or thin', weak: 'several concerns' };
+const PERSON = { known: 'known here', proven: 'good record elsewhere', new: 'new here', caution: 'mixed record' };
+function evidence(ss, max, r) {
+  if (!ss.length) return el('p', { className: 'note', textContent: 'Nothing notable.' });
+  return el('ul', { className: 'ev' }, ...ss.map((s) => {
+    const counts = Math.abs(s.weight) > .05, bar = el('i', { className: s.positive ? 'for' : 'against' }); bar.style.width = `${Math.abs(s.weight) / max * 50}%`;
+    return el('li', {}, counts ? el('div', { className: 'bar', title: s.positive ? 'Counts in favour' : 'Counts against' }, bar) : el('div', { className: 'note', style: 'margin-top:3px', textContent: 'For info' }),
+      el('div', {}, s.text, s.model ? el('em', { textContent: 'Read by the model' }) : null, s.evidence && s.evidence !== r.summary ? el('q', { textContent: s.evidence }) : null));
+  }));
+}
+function deepPart(r) {
+  const k = id(r), d = r.deep, busy = state.deep.includes(k), box = el('div');
+  if (d) box.append(el('div', { className: 'deep' }, el('p', { textContent: d.explanation }), el('p', { textContent: d.effect }),
+    d.risks.length ? el('ul', {}, ...d.risks.map((x) => el('li', {}, x.why, el('div', { className: 'note', textContent: x.quote })))) : null,
+    d.look_at.length ? el('p', { textContent: `Read first: ${d.look_at.join('; ')}` }) : null,
+    d.questions.length ? el('ul', {}, ...d.questions.map((x) => el('li', { textContent: x }))) : null));
+  if (state.reader) box.append(el('div', { className: 'row' }, el('button', { textContent: busy ? 'Reading the code' : d ? 'Read again' : 'Read deeper', disabled: busy, onclick: async (e) => { e.target.disabled = true; e.target.textContent = 'Reading the code'; delete deepError[k]; try { await call('POST', '/api/deep', { repo: r.repo, number: r.number }); } catch (er) { deepError[k] = er.message; } await refresh(true); } }),
+    el('span', { className: 'note', style: 'margin:0', textContent: 'Uses the code around each change. Does not alter the suggestion.' })));
+  if (deepError[k]) box.append(el('p', { className: 'alert', textContent: deepError[k] }));
+  return box;
+}
+function about(b) {
+  const line = (t, x) => el('li', { textContent: `${t}: of ${x.total}, ${x.ready} to review first, ${x.newcomer} new but fine on paper, ${x.look} for a human look, ${x.flagged} low effort` });
+  return [el('h3', { textContent: `Tested on ${b.repo}` }), el('ul', {}, line('Merged', b.merged), line('Declined', b.declined)), el('p', { className: 'note', textContent: `Ranking quality ${b.ranking}, where 0.5 is a coin flip and 1 is perfect. ${age(b.at)} ago.` })];
+}
+function drawDetail() {
+  const d = $('detail'), r = byId(picked);
+  if (!r) return d.replaceChildren(el('p', { className: 'empty', textContent: state.reports.length ? 'Pick a pull request to see the evidence. J and K move through the list, X selects.' : '' }), ...state.queues.map((q) => el('p', { textContent: `${q.repo}: ${q.open} open, ${q.outside} from outside the team, ${q.unread.length ? `${q.unread.length} not read yet. Each scan reads the next batch.` : 'all read.'}` })), ...state.backtests.flatMap(about));
+  const lane = state.lanes[r.lane], max = Math.max(1, ...r.signals.map((s) => Math.abs(s.weight))), part = (...k) => r.signals.filter((s) => k.includes(s.about) && (Math.abs(s.weight) > .05 || !s.model));
+  const area = el('textarea', { value: draft[picked] ?? r.reply, oninput: (e) => { draft[picked] = e.target.value; } }); area.setAttribute('aria-label', 'Reply to the author');
+  const out = el('div'); out.setAttribute('role', 'status');
+  const publish = (body) => async () => { const x = await call('POST', '/api/publish', { repo: r.repo, number: r.number, ...body() }); return el('p', { className: 'note' }, 'Done. ', link(x.url, 'See it on GitHub')); };
+  const choose = (dec, text) => press(el('button', { textContent: text, onclick: async () => { try { await call('POST', '/api/decide', { repo: r.repo, number: r.number, decision: r.decision === dec ? null : dec }); await refresh(true); } catch (er) { out.replaceChildren(el('p', { className: 'alert', textContent: er.message })); } } }), r.decision === dec);
+  const g = groupOf(r), others = sameAuthor(r).length - 1;
+  const jump = (n) => { const x = byId(`${r.repo}#${n}`); return el('li', {}, el('button', { textContent: `#${n}${x ? ` by ${x.author}` : ''}`, onclick: () => { picked = `${r.repo}#${n}`; draw(true); } })); };
+  d.replaceChildren(...[
+    el('h2', { textContent: r.title || '(no title)' }),
+    el('p', { className: 'meta' }, link(r.url, `${r.repo} #${r.number}`), ` by ${r.author}, open for ${age(r.createdAt)}. ${plural(r.changedFiles, 'file')}, +${r.additions} -${r.deletions}.${others ? ` ${plural(others, 'other open PR')} by the same author.` : ''}`),
+    el('div', { className: `verdict ${r.lane}` }, el('strong', { textContent: lane.title }), el('div', { textContent: lane.hint })),
+    r.turn ? el('ul', {}, ...r.turn.reasons.map((x) => el('li', { textContent: x.text }))) : null,
+    r.summary ? el('p', { textContent: r.summary }) : el('p', { className: 'note', textContent: r.reviewError ? `The model could not read this one: ${r.reviewError} Evidence checks only.` : 'Evidence checks only; no model has read this one.' }),
+    deepPart(r),
+    g ? el('h3', { textContent: 'Others change the same thing' }) : null,
+    g ? el('p', { className: 'note', textContent: `They ${g.why.join(', ')}. ${g.start === r.number ? 'This one is the best place to start' : `Start with #${g.start}`}${g.startWhy.length ? `: ${g.startWhy.join(', ')}` : ''}.` }) : null,
+    g ? el('ul', { className: 'group' }, ...g.numbers.filter((n) => n !== r.number).map(jump)) : null,
+    el('div', { className: 'two' },
+      el('div', {}, el('h3', {}, 'The change ', el('span', { textContent: CHANGE[r.change] || '' })), evidence(part('change', 'process'), max, r)),
+      el('div', {}, el('h3', {}, 'The author ', el('span', { textContent: PERSON[r.person] || '' })), evidence(part('author'), max, r))),
+    el('p', { className: 'note', textContent: 'Green counts in favour, red against. The author\'s record alone never marks a change as low effort.' }),
+    el('h3', { textContent: 'Reply' }), area,
+    el('div', { className: 'row' },
+      el('button', { className: 'main', textContent: 'Post comment', onclick: () => confirmBox(out, `Post this reply publicly on ${r.repo} #${r.number} ${me()}?`, 'Post comment', publish(() => ({ kind: 'comment', body: area.value }))) }),
+      el('button', { textContent: 'Copy', onclick: async () => { await navigator.clipboard.writeText(area.value); out.replaceChildren(el('p', { className: 'note', textContent: 'Copied.' })); } }),
+      el('button', { textContent: 'Add label', onclick: () => confirmBox(out, `Add the public label "${r.label}" to ${r.repo} #${r.number} ${me()}?`, 'Add label', publish(() => ({ kind: 'label', label: r.label }))) })), out,
+    el('h3', { textContent: 'What was it really?' }),
+    el('div', { className: 'row' }, choose('genuine', 'Good PR'), choose('slop', 'Slop'), choose('spam', 'Spam')),
+    el('p', { className: 'note', textContent: 'Kept on this machine. After three good and three bad answers, new reads adapt to this repository.' })].filter(Boolean));
+}
+/* Settings. Keys go in but never come back: the server only says where a key comes from. */
+let conf = null;
+async function openSettings(show) {
+  if (!show) { $('settings').hidden = true; document.querySelector('main').hidden = false; press($('gear'), false); return refresh(true); }
+  conf = await call('GET', '/api/settings');
+  $('settings').hidden = false; document.querySelector('main').hidden = true; press($('gear'), true); drawSettings();
+}
+const field = (label, input, note) => el('label', { className: 'field' }, el('span', { textContent: label }), input, note ? el('small', { className: 'note', style: 'margin:0', textContent: note }) : null);
+const secret = (label) => { const i = el('input', { type: 'password', autocomplete: 'off', spellcheck: false }); i.setAttribute('aria-label', label); return i; };
+/** Runs a button's work and says how it went, next to the button. */
+function act(text, out, run, main) {
+  return el('button', { type: 'button', textContent: text, className: main ? 'main' : '', onclick: async (e) => {
+    const b = e.target; b.disabled = true; out.replaceChildren(el('p', { className: 'note', textContent: 'Working on it.' }));
+    try { const m = await run(); out.replaceChildren(...(m ? [el('p', { className: m.ok === false ? 'alert' : 'good', textContent: m.text })] : [])); } catch (er) { out.replaceChildren(el('p', { className: 'alert', textContent: er.message })); }
+    b.disabled = false;
+  } });
+}
+const say = () => { const o = el('div'); o.setAttribute('role', 'status'); return o; };
+function drawSettings() {
+  const box = $('settings'), parts = [githubPart(), modelPart(), queuePart()];
+  box.replaceChildren(el('h2', { textContent: 'Settings' }), el('p', { className: 'meta', textContent: `Saved on this computer only, in ${conf.folder}. Keys are kept in their own file there and are never shown again.` }),
+    conf.locked.length ? el('p', { className: 'alert', textContent: `Set on the command line for this run, so changes here wait for the next start: ${conf.locked.join(', ')}.` }) : '', ...parts);
+}
+function githubPart() {
+  const token = secret('GitHub token'), repo = el('input', { placeholder: 'owner/repo', autocomplete: 'off', value: state?.repos[0] || '' }), out = say();
+  return el('section', {}, el('h3', { textContent: 'GitHub' }),
+    el('p', { textContent: conf.github.from ? `A token is set (from ${conf.github.from}).` : 'No token yet. Velvetrope needs one to read pull requests, and to post the comments you approve.' }),
+    field('New token', token), el('p', { className: 'note' }, link('https://github.com/settings/personal-access-tokens/new', 'Create a fine-grained token'), ' for your repositories. Choose read access to Contents, Issues, Pull requests and Commit statuses, and make Pull requests "read and write" if you want to post comments and labels from here.'),
+    field('Repository to test with (optional)', repo),
+    el('div', { className: 'row' }, act('Save and test', out, async () => {
+      if (token.value.trim()) { conf = await call('POST', '/api/settings', { githubToken: token.value }); token.value = ''; }
+      const r = (await call('POST', '/api/settings/test', { what: 'github', repo: repo.value.trim() })).github; if (state) refresh(true); return r;
+    }, true), conf.github.from === 'Settings' ? act('Remove saved token', out, async () => { conf = await call('POST', '/api/settings', { forgetGithub: true }); drawSettings(); }) : null), out);
+}
+function modelPart() {
+  const out = say(), body = el('div'), sec = el('section', {}, el('h3', { textContent: 'Model' }), el('p', { textContent: 'Writes the summaries and questions. The evidence checks work without one.' }));
+  const pick = el('fieldset', { className: 'pickers' }); pick.setAttribute('aria-label', 'Where the model runs');
+  const show = (id) => {
+    const p = conf.providers[id], now = conf.provider === id; out.replaceChildren();
+    if (id === 'none') return body.replaceChildren(el('div', { className: 'row' }, act('Save', out, async () => { conf = await call('POST', '/api/settings', { provider: 'none' }); refresh(true); return { text: 'Saved. No model is used.' }; }, true)));
+    const list = el('datalist', { id: 'models' }), model = el('input', { autocomplete: 'off', spellcheck: false, value: now ? conf.model : p.model, placeholder: 'Load the list, or type a name' }); model.setAttribute('list', 'models');
+    const key = secret(`${p.name} key`), url = el('input', { value: now ? conf.modelUrl : p.url, spellcheck: false }), yes = el('input', { type: 'checkbox', checked: now && conf.allowed && !conf.local });
+    const cap = el('input', { type: 'number', min: 0, max: 100000, value: conf.dailyMax });
+    const own = /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])([:/]|$)/, away = el('div', {}, el('label', { className: 'tick' }, yes, el('span', { textContent: `Send the title, description and code changes of pull requests to ${p.hosted ? p.name : 'this server'}. Think twice for private repositories.` })),
+      field('Most reads per day', cap, `0 means no limit. ${conf.usedToday} used today${conf.used.calls ? `; since start ${conf.used.input.toLocaleString()} tokens in, ${conf.used.output.toLocaleString()} out` : ''}.`),
+      el('p', { className: 'note', textContent: 'The published accuracy was measured with qwen3.5:9b. Other models may judge differently; check one with the backtest command.' }));
+    const far = () => { away.hidden = !p.hosted && own.test(url.value.trim()) && !/[:-]cloud$/.test(model.value.trim()); }; url.oninput = model.oninput = far; far();
+    const load = act('Load models', out, async () => { const { models } = await call('POST', '/api/models', { provider: id, key: key.value, modelUrl: p.hosted ? undefined : url.value }); list.replaceChildren(...models.map((m) => el('option', { value: m }))); if (!model.value && models.length === 1) model.value = models[0]; return models.length ? { text: `${plural(models.length, 'model')} available. Click the model field to choose.` } : { ok: false, text: id === 'ollama' ? 'Ollama has no models yet. Run: ollama pull qwen3.5:9b' : 'No models found.' }; });
+    body.replaceChildren(...[p.hosted ? null : field('Address', url),
+      id === 'ollama' ? null : field(p.keyFrom ? `API key (one is set, from ${p.keyFrom})` : p.hosted ? 'API key' : 'API key (if the server needs one)', key), p.keys ? el('p', { className: 'note' }, link(p.keys, `Get a key from ${p.name}`)) : null,
+      field('Model', model), list, el('div', { className: 'row' }, load), away,
+      el('div', { className: 'row' }, act('Save and test', out, async () => {
+        conf = await call('POST', '/api/settings', { provider: id, model: model.value, modelUrl: p.hosted ? undefined : url.value, key: key.value || undefined, allowRemote: !away.hidden && yes.checked, dailyMax: cap.value });
+        key.value = ''; const r = (await call('POST', '/api/settings/test', { what: 'model' })).model; refresh(true); return r;
+      }, true), p.keyFrom === 'Settings' ? act('Remove saved key', out, async () => { conf = await call('POST', '/api/settings', { forgetKey: id }); drawSettings(); }) : null)].filter(Boolean));
+  };
+  for (const [id, p] of Object.entries(conf.providers)) pick.append(el('label', {}, el('input', { type: 'radio', name: 'provider', value: id, checked: id === conf.provider, onchange: () => show(id) }), el('span', { textContent: p.name }), el('small', { textContent: p.hint })));
+  show(conf.provider); sec.append(pick, body, out); return sec;
+}
+function queuePart() {
+  const out = say(), n = (v, min, max) => el('input', { type: 'number', min, max, value: v ?? '' }), limit = n(conf.limit, 1, 1000), every = n(conf.every, 0, 1440), all = el('input', { type: 'checkbox', checked: conf.everyone });
+  return el('section', {}, el('h3', { textContent: 'Reading the queue' }), field('New pull requests per scan', limit), field('Minutes between scans', every, '0 means only when you ask.'),
+    el('label', { className: 'tick' }, all, el('span', { textContent: 'Include pull requests from the team, the owner and bots' })),
+    el('div', { className: 'row' }, act('Save', out, async () => { conf = await call('POST', '/api/settings', { limit: limit.value, every: every.value, everyone: all.checked }); return { text: 'Saved. The next scan uses it.' }; }, true),
+      state?.repos.length ? el('button', { type: 'button', textContent: 'Read again with the current model', onclick: () => confirmBox(out, `Read the newest ${conf.limit ?? ''} pull requests of ${state.repos.join(', ')} again?${conf.local ? '' : ' A cloud model charges for each one.'}`, 'Read again', async () => { for (const r of state.repos) await call('POST', '/api/scan', { repo: r, fresh: true }); return el('p', { className: 'good', textContent: 'Started. Close Settings to follow it.' }); }) }) : null), out);
+}
+function draw(move) { drawTabs(); drawQueue(); drawBulk(); drawDetail(); if (move) { $('detail').scrollTop = 0; if (innerWidth <= 820) $('detail').scrollIntoView(); } }
+function options(sel, first, xs) { const sig = JSON.stringify(xs), old = sel.value; if (sel.dataset.sig === sig) return; sel.dataset.sig = sig; sel.replaceChildren(el('option', { value: '', textContent: first }), ...xs.map(([v, t]) => el('option', { value: v, textContent: t }))); sel.value = xs.some(([v]) => v === old) ? old : ''; }
+let asked = 0, detailSig = '', greeted = false;
+async function refresh(force) {
+  const me = ++asked;
+  try {
+    const p = new URLSearchParams(); if ($('filter').value) p.set('repo', $('filter').value); if (state && !force) p.set('rev', state.rev);
+    const s = await call('GET', `/api/state?${p}`);
+    if (me !== asked) return; // A newer request is on its way.
+    const run = s.scans.filter((x) => x.running), errs = s.scans.flatMap((x) => x.errors.map((e) => `${x.repo}: ${e}`));
+    $('status').textContent = (run.length ? `Reading ${run.map((x) => `${x.repo}${x.total ? ` ${x.done} of ${x.total}` : x.listed ? `, ${x.listed} listed` : ''}`).join(', ')}` : s.reader ? `Read by ${s.reader.model}, ${s.reader.local ? 'on this machine' : 'on a remote server'}` : 'Evidence checks only') + (!run.length && Object.keys(s.problems).length ? `. ${Object.values(s.problems)[0]}` : '') + (errs.length ? `. ${plural(errs.length, 'problem')}: ${errs[0]}` : '');
+    $('gear').hidden = !s.settings;
+    if (!greeted) { greeted = true; if (s.settings && s.problems.github) { state = s.unchanged ? state : s; openSettings(true); } }
+    if (s.unchanged) { state.scans = s.scans; state.deep = s.deep; state.account = s.account; return; }
+    state = s; state.multi = new Set(s.reports.map((r) => r.repo)).size > 1;
+    options($('filter'), 'All repositories', s.repos.map((r) => [r, r]));
+    const n = {}; for (const r of s.reports) if (r.area) n[r.area] = (n[r.area] || 0) + 1;
+    options($('area'), 'All areas', Object.entries(n).sort((a, b) => b[1] - a[1]).map(([k, c]) => [k, `${k} (${c})`]));
+    // A background refresh must not disturb typing, an open confirmation or the reading position.
+    const r = byId(picked), sig = JSON.stringify([picked, r, r && groupOf(r), s.deep.includes(picked), !r && [s.queues, s.backtests]]);
+    drawTabs(); drawQueue();
+    if (force || !$('bulk').querySelector('.confirm')) drawBulk();
+    if (force || (sig !== detailSig && document.activeElement?.tagName !== 'TEXTAREA' && !$('detail').querySelector('.confirm'))) { detailSig = sig; drawDetail(); }
+  } catch (e) { $('status').textContent = e.message === 'Failed to fetch' ? 'Velvetrope is not running. Start it again in the terminal.' : e.message; }
+}
+addEventListener('hashchange', () => { if (/key=/.test(location.hash)) location.reload(); }); // A restart prints a new link.
+$('gear').onclick = () => openSettings($('settings').hidden).catch((e) => { $('status').textContent = e.message; });
+$('add').onsubmit = async (e) => { e.preventDefault(); try { await call('POST', '/api/scan', { repo: $('repo').value }); $('repo').value = ''; if (!$('settings').hidden) openSettings(false); else refresh(true); } catch (er) { $('status').textContent = er.message; } };
+$('filter').onchange = () => { picked = null; marked.clear(); $('area').value = ''; refresh(true); };
+$('find').oninput = $('area').onchange = () => { if (state) drawQueue(); };
+addEventListener('keydown', (e) => {
+  if (!state || !$('settings').hidden || (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName) && e.target.type !== 'checkbox') || e.ctrlKey || e.metaKey || e.altKey) return;
+  const k = e.key.toLowerCase();
+  if (k === '/') { e.preventDefault(); $('find').focus(); return; }
+  if (k === 'x' && picked) { marked.has(picked) ? marked.delete(picked) : marked.add(picked); drawQueue(); drawBulk(); return; }
+  if (k !== 'j' && k !== 'k') return;
+  const n = shown[Math.max(0, Math.min(shown.length - 1, shown.indexOf(picked) + (k === 'j' ? 1 : -1)))];
+  if (n) { picked = n; draw(true); document.querySelector('[aria-current=true]')?.scrollIntoView({ block: 'nearest' }); }
+});
+refresh(true); setInterval(refresh, 2500);
+</script>
+</body>
+</html>

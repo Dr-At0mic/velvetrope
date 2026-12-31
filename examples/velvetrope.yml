@@ -1,0 +1,18 @@
+# Copy to .github/workflows/velvetrope.yml
+# Uses a schedule, so it needs no exception from GitHub's pull_request_target block.
+name: Velvetrope
+on:
+  schedule: [{ cron: "23 */3 * * *" }]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pull-requests: read # change to write if you set label: true
+  checks: read
+  statuses: read
+jobs:
+  triage:
+    runs-on: ubuntu-latest # use self-hosted with model-url to add your local model
+    steps:
+      - uses: Dr-At0mic/velvetrope@v0.3.0 # works once the repository is public and this tag exists
+        with:
+          label: "false"

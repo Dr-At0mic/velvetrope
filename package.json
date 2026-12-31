@@ -1,0 +1,18 @@
+{
+  "name": "velvetrope",
+  "version": "0.3.0",
+  "description": "A polite, private bouncer for your pull-request queue. Evidence-first triage with a local or cloud model that never auto-rejects.",
+  "type": "module",
+  "bin": { "velvetrope": "bin/velvetrope.js" },
+  "exports": "./src/index.js",
+  "files": ["bin", "src", "action.yml", "README.md", "LICENSE", "LICENSING.md"],
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "test": "node --test --test-concurrency=8 \"test/*.test.js\"",
+    "start": "node bin/velvetrope.js serve --open",
+    "build": "node scripts/build.js"
+  },
+  "keywords": ["github", "pull-request", "triage", "maintainer", "ai-slop", "spam", "ollama", "local-llm"],
+  "license": "SEE LICENSE IN LICENSE",
+  "author": "Dr-At0mic"
+}

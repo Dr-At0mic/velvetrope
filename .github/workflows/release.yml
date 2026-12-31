@@ -1,0 +1,31 @@
+# Push a tag such as v0.3.0 to build both programs. They land in a draft release: you publish it.
+name: Release
+on: { push: { tags: ["v*"] } }
+permissions: { contents: read }
+jobs:
+  build:
+    strategy: { matrix: { os: [ubuntu-22.04, windows-latest] } }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: npm test
+      - name: Tag matches package.json
+        shell: bash
+        run: test "$GITHUB_REF_NAME" = "v$(node -p "require('./package.json').version")"
+      - run: node scripts/build.js
+      - uses: actions/upload-artifact@v4
+        with: { name: "${{ matrix.os }}", path: dist/, if-no-files-found: error }
+  draft:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/download-artifact@v4
+        with: { path: dist, merge-multiple: true }
+      - run: gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --draft --title "Velvetrope $GITHUB_REF_NAME" --notes-file .github/release-notes.md
+        env: { GH_TOKEN: "${{ github.token }}" }

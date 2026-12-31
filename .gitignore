@@ -1,0 +1,7 @@
+node_modules/
+*.sqlite*
+eval/data/
+.env
+start-local.cmd
+docs/agent-log/
+dist/
